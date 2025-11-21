@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  kai-db:
+    image: mysql:8.0
+    container_name: kai-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: kai
+    volumes:
+      - kai_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - kai-network
+
+  kai-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kai-web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "mysql://root:root@kai-db:3306/kai"
+    depends_on:
+      - kai-db
+    networks:
+      - kai-network
+
+volumes:
+  kai_data:
+
+networks:
+  kai-network:

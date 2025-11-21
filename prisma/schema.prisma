@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Goal {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+  phases    Phase[]
+}
+
+model Phase {
+  id        String   @id @default(uuid())
+  title     String
+  status    String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED
+  goalId    String
+  goal      Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  isCompleted Boolean  @default(false)
+  dueDate     DateTime
+  phaseId     String
+  phase       Phase    @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Habit {
+  id          String            @id @default(uuid())
+  title       String
+  completions HabitCompletion[]
+  createdAt   DateTime          @default(now())
+}
+
+model HabitCompletion {
+  id        String   @id @default(uuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  date      DateTime // Date of completion (normalized to start of day)
+  createdAt DateTime @default(now())
+
+  @@unique([habitId, date])
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+}
