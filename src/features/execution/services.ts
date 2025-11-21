@@ -9,12 +9,25 @@ export const getTasksByDate = async (date: Date) => {
     const endOfDay = new Date(date);
     endOfDay.setHours(23, 59, 59, 999);
 
+    // Get tasks for today AND overdue tasks (tasks with due date before today that are not completed)
     return await prisma.task.findMany({
         where: {
-            dueDate: {
-                gte: startOfDay,
-                lte: endOfDay,
-            },
+            OR: [
+                // Tasks due today
+                {
+                    dueDate: {
+                        gte: startOfDay,
+                        lte: endOfDay,
+                    },
+                },
+                // Overdue tasks (due before today and not completed)
+                {
+                    dueDate: {
+                        lt: startOfDay,
+                    },
+                    isCompleted: false,
+                },
+            ],
         },
         include: {
             phase: {
@@ -24,17 +37,17 @@ export const getTasksByDate = async (date: Date) => {
             },
         },
         orderBy: {
-            createdAt: 'asc',
+            dueDate: 'asc', // Show oldest (most overdue) first
         },
     });
 };
 
-export const createTask = async (phaseId: string, title: string, date: Date) => {
+export const createTask = async (phaseId: string, title: string, dueDate: Date) => {
     return await prisma.task.create({
         data: {
             title,
             phaseId,
-            dueDate: date,
+            dueDate,
         },
     });
 };
